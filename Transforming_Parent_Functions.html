@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transforming Parent Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#00274C; --maize:#FFCB05; --navy-ink:#B9C8DC;
+  --bg:#F2F5F9; --surface:#FFFFFF; --paper:#FFFFFF; --ink:#13233A; --muted:#55667E;
+  --line:#D3DCE7; --grid:#E8EEF5; --axis:#8796AA; --curve:#00274C;
+  --ghost:#9AA8BA; --guess:#2774AE; --asym:#7A4CB5; --key:#7A4CB5;
+  --loc-fill:#FFCB05; --loc-stroke:#00274C;
+  --ok:#1E9E5A; --bad:#D2353F; --chip:#EEF3F9;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#051427; --surface:#0B213D; --paper:#091B33; --ink:#E8EEF6; --muted:#9FB0C6;
+    --line:#22406A; --grid:#13304F; --axis:#5D7898; --curve:#FFCB05;
+    --ghost:#5D7898; --guess:#62AEEA; --asym:#B892F2; --key:#B892F2;
+    --loc-fill:#FFFFFF; --loc-stroke:#FFCB05;
+    --ok:#4CC985; --bad:#F2707A; --chip:#132E52;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#051427; --surface:#0B213D; --paper:#091B33; --ink:#E8EEF6; --muted:#9FB0C6;
+  --line:#22406A; --grid:#13304F; --axis:#5D7898; --curve:#FFCB05;
+  --ghost:#5D7898; --guess:#62AEEA; --asym:#B892F2; --key:#B892F2;
+  --loc-fill:#FFFFFF; --loc-stroke:#FFCB05;
+  --ok:#4CC985; --bad:#F2707A; --chip:#132E52;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 18px}
+
+/* Header */
+header.top{background:var(--navy);color:#fff}
+.top-inner{display:flex;align-items:center;gap:18px;padding:16px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand h1{font-size:1.4rem;font-weight:700;margin:0;letter-spacing:-.015em;line-height:1.1}
+.brand p{margin:2px 0 0;font-size:.82rem;color:var(--navy-ink)}
+.stats{margin-left:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;gap:3px;min-width:58px}
+.stat b{font-size:1.05rem;font-weight:600;line-height:1}
+.stat span{font-size:.72rem;color:var(--navy-ink)}
+.xpbar{width:140px;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:var(--maize);transition:width .5s ease}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;color:var(--navy-ink);padding:10px 14px 12px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--maize)}
+nav.tabs button:hover{color:#fff}
+nav.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,tr:focus-visible{outline:3px solid var(--maize);outline-offset:2px}
+
+/* Layout */
+main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;padding:22px 0 48px;align-items:start}
+@media (max-width:900px){main.grid{grid-template-columns:1fr}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 10px 6px}
+.stage canvas{display:block;width:100%;touch-action:none}
+.stage-cap{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);padding:6px 6px 4px}
+.stage-cap .sw{display:inline-block;width:14px;height:6px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.stage-cap .sw.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
+.stage-cap .sw.pt{width:10px;height:10px;border-radius:50%}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h2{font-size:1.2rem;margin:0 0 6px;letter-spacing:-.01em}
+.lede{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+
+/* Controls */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:.84rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--maize);border-color:var(--maize);color:#00274C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{background:var(--maize);border-color:var(--maize);color:#00274C}}
+.seg.stack{flex-direction:column}
+.seg.stack button{border-radius:10px;text-align:left}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:.88rem}
+.btn:hover{border-color:var(--axis)}
+.btn.primary{background:var(--maize);border-color:var(--maize);color:#00274C;font-weight:600}
+.btn.primary:hover{filter:brightness(.96)}
+.btn.big{width:100%;padding:12px;font-size:1rem;margin:4px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row .btn{flex:1}
+.check{display:flex;gap:8px;align-items:center;font-size:.86rem;margin:6px 0;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--navy)}
+
+/* Math */
+.m{font-family:'STIX Two Text',Georgia,serif;font-size:1.12rem}
+.m i,.eq i{font-style:italic}
+sup{font-size:.6em;line-height:0;vertical-align:0;position:relative;top:-.7em;margin-left:.05em}
+/* radicals: one SVG sign joined to the vinculum, so there is no gap */
+.rt{display:inline-flex;align-items:stretch;position:relative;vertical-align:-.28em;line-height:1.15}
+.rt.idx{margin-left:.32em}
+.rt-s{flex:none;width:.6em;height:auto;overflow:visible;display:block}
+.rt-s path{fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linejoin:miter;stroke-linecap:butt}
+.rt-b{border-top:1.5px solid currentColor;padding:.14em .14em 0 .06em;margin-left:-.5px}
+.rt-i{position:absolute;left:-.28em;bottom:54%;font-size:.55em;line-height:1;font-style:normal}
+.eq{font-family:'STIX Two Text',Georgia,serif;font-size:1.55rem;text-align:center;padding:12px 8px;background:var(--chip);border-radius:12px;margin:0 0 12px;min-height:66px;display:flex;align-items:center;justify-content:center}
+#faEq.solved{box-shadow:0 0 0 2px var(--ok) inset}
+.rad{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.85em;margin:0 3px;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.slider{display:grid;grid-template-columns:22px 1fr 44px;gap:10px;align-items:center;margin:6px 0}
+.slider label{font-family:'STIX Two Text',Georgia,serif;font-style:italic;font-size:1.25rem}
+.slider output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.slider input{accent-color:var(--navy);width:100%}
+:root[data-theme="dark"] .slider input,:root[data-theme="dark"] .check input{accent-color:var(--maize)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .slider input,:root:not([data-theme="light"]) .check input{accent-color:var(--maize)}}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.box .lab{font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+.box.loc{border-left:5px solid var(--maize)}
+.box.asym{border-left:5px solid var(--asym)}
+.box.asym .lab{color:var(--asym)}
+.sub-h{font-size:.82rem;font-weight:600;margin:16px 0 6px;color:var(--muted)}
+.changes{list-style:none;margin:0 0 12px;padding:0;font-size:.9rem}
+.changes li{background:var(--chip);border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.changes .m{font-size:1.02rem}
+.patterns{margin:0 0 12px;padding-left:18px;font-size:.9rem}
+.patterns li{margin:4px 0}
+.dr{font-size:.9rem;margin:0 0 4px}
+
+/* tables */
+table.tchart{border-collapse:collapse;margin:0 0 12px;font-family:'STIX Two Text',Georgia,serif;font-size:1.05rem}
+table.tchart th{font-style:italic;font-weight:600;padding:4px 18px;border-bottom:2px solid var(--ink)}
+table.tchart th:first-child,table.tchart td:first-child{border-right:2px solid var(--ink)}
+table.tchart td{text-align:center;padding:3px 18px;font-variant-numeric:tabular-nums}
+table.tchart tbody tr{cursor:pointer}
+table.tchart tbody tr:hover td,table.tchart tbody tr.sel td{background:color-mix(in srgb, var(--maize) 28%, transparent)}
+table.tchart td.und{font-family:'Lexend',sans-serif;font-size:.78rem;color:var(--muted)}
+table.keys{width:100%;border-collapse:collapse;font-size:.86rem;margin:0 0 6px}
+table.keys th{text-align:left;font-weight:600;color:var(--muted);padding:4px 2px;border-bottom:1px solid var(--line)}
+table.keys td{padding:4px 2px;border-bottom:1px solid var(--line);font-family:'STIX Two Text',Georgia,serif;font-size:1rem}
+table.keys td.arrow{color:var(--muted);text-align:center}
+.keynote{font-size:.76rem;color:var(--muted);margin:0 0 6px}
+
+/* Predict */
+.step{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.step .lab{font-size:.8rem;font-weight:600;margin-bottom:6px}
+.step .seg{margin:0}
+.step .readout{font-size:.88rem;color:var(--muted)}
+.field{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin:6px 0}
+.field label{font-size:.82rem;color:var(--muted)}
+.field input{font-family:'STIX Two Text',Georgia,serif;font-size:1.1rem;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.result{border-radius:12px;border:1.5px solid var(--line);padding:12px 14px;margin:12px 0 0;font-size:.9rem}
+.result:empty{display:none}
+.result h3{margin:0 0 6px;font-size:1rem}
+.result h3.okc{color:var(--ok)} .result h3.badc{color:var(--bad)}
+.result ul{margin:4px 0 0;padding-left:0;list-style:none}
+.result li{margin:5px 0;padding-left:22px;position:relative}
+.result li::before{position:absolute;left:0;font-weight:700}
+.result li.y::before{content:"✓";color:var(--ok)}
+.result li.n::before{content:"✗";color:var(--bad)}
+.result .m{font-size:1.02rem;white-space:nowrap}
+.result ol.worked{margin:6px 0 0;padding-left:20px}
+.result ol.worked li{margin:5px 0}
+
+/* Badges */
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:.74rem;border:1.5px dashed var(--line);color:var(--muted);border-radius:99px;padding:3px 9px}
+.badge.on{border-style:solid;border-color:var(--maize);background:rgba(255,203,5,.16);color:var(--ink)}
+
+/* Memory */
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:4px;position:relative}
+@media (max-width:560px){.mem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:800px}
+.card .inner{position:relative;display:block;width:100%;height:100%;transition:transform .45s ease;transform-style:preserve-3d}
+.card.up .inner{transform:rotateY(180deg)}
+.card .back,.card .front{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.card .back{background:var(--navy);display:grid;place-items:center;border:2px solid var(--navy)}
+.card .back svg{width:42%;height:42%}
+.card .front{transform:rotateY(180deg);background:var(--paper);border:2px solid var(--line);display:grid;place-items:center}
+.card .front .m{font-size:clamp(.9rem,2.3vw,1.3rem);padding:6px;text-align:center}
+.card.got{cursor:default}
+.card.got .front{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset;opacity:.35}
+.card.sel .front{border-color:var(--maize);box-shadow:0 0 0 3px var(--maize) inset}
+.card.nope .front{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad) inset}
+.card.nope{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.card canvas.mini{width:100%;height:100%;display:block}
+.mm-start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:16px 28px;font-size:1.15rem;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:2}
+.mm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.mm-stats div{background:var(--chip);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.mm-stats b{font-size:1.15rem}
+.mm-stats span{font-size:.72rem;color:var(--muted)}
+.mm-best{font-size:.82rem;color:var(--muted);margin:-4px 0 12px}
+.mm-best:empty{display:none}
+.summary{border:2px solid var(--maize);border-radius:12px;padding:12px 14px;margin:6px 0 10px;font-size:.9rem}
+#mmDone:empty{display:none}
+@media (prefers-reduced-motion: reduce){.card.nope{animation:none}.card .inner{transition:none}}
+
+.ph{display:inline-block;min-width:1.2em;border:1.5px dashed var(--axis);border-radius:5px;padding:0 4px;font-size:.78em;color:var(--muted);font-style:italic;line-height:1.35;text-align:center;vertical-align:middle}
+.abc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.abc label{display:flex;flex-direction:column;gap:3px;font-family:'STIX Two Text',Georgia,serif;font-style:italic;font-size:1.1rem}
+.abc input{font-family:'STIX Two Text',Georgia,serif;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);width:100%;min-width:0;text-align:center}
+.abc input.badin{border-color:var(--bad)}
+.tip{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+[hidden]{display:none !important}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--navy);color:#fff;border:2px solid var(--maize);border-radius:12px;padding:10px 16px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.toast,.xpbar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-inner">
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="#FFCB05"/>
+          <path d="M8 8 Q 14 30 20 30 T 32 8" fill="none" stroke="#00274C" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="20" cy="30" r="4" fill="#FFCB05" stroke="#00274C" stroke-width="2.5"/>
+        </svg>
+        <div>
+          <h1>Transforming Parent Functions</h1>
+          <p>Parent functions and how <i>a</i>, <i>h</i>, and <i>k</i> move them</p>
+        </div>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b id="sLevel">Level 1</b><div class="xpbar"><i id="sBar"></i></div><span id="sXP">0 XP</span></div>
+        <div class="stat"><b id="sStreak">0</b><span>Prediction streak</span></div>
+        <div class="stat"><b id="sBadges">0</b><span>Badges</span></div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Modes">
+      <button role="tab" data-mode="parent" aria-selected="true">Parent functions</button>
+      <button role="tab" data-mode="trans" aria-selected="false">Transformations</button>
+      <button role="tab" data-mode="peq" aria-selected="false">Predict the equation</button>
+      <button role="tab" data-mode="finda" aria-selected="false">Find <i>a</i></button>
+      <button role="tab" data-mode="predict" aria-selected="false">Predict the graph</button>
+      <button role="tab" data-mode="match" aria-selected="false">Match up</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<main class="grid">
+  <div class="stage" id="stage">
+    <canvas id="cv" tabindex="0" aria-label="Coordinate plane"></canvas>
+    <div class="mem-grid" id="memGrid" hidden></div>
+    <div class="stage-cap" id="cap"></div>
+  </div>
+
+  <aside class="panel">
+    <!-- PARENT -->
+    <section data-panel="parent">
+      <h2>Parent functions</h2>
+      <p class="lede">Each family starts with a parent function: the simplest graph in the family. Pick one and study its points and patterns. Tap a row of the t-chart to find that point on the graph.</p>
+      <div class="seg" id="pFam"></div>
+      <div class="eq" id="pEq"></div>
+      <div class="box loc"><div class="lab">Locator point</div><div id="pLoc"></div></div>
+      <div class="box asym" id="pAsym" hidden></div>
+      <div class="sub-h">T-chart</div>
+      <table class="tchart"><thead><tr><th>x</th><th>y</th></tr></thead><tbody id="pChart"></tbody></table>
+      <div class="sub-h">Patterns to notice</div>
+      <ul class="patterns" id="pPat"></ul>
+      <div class="dr" id="pDR"></div>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+
+    <!-- TRANSFORMATIONS -->
+    <section data-panel="trans" hidden>
+      <h2>Transformations</h2>
+      <p class="lede">Move the sliders and watch the graph and the equation change together. The gold dot is the locator point (<i>h</i>, <i>k</i>).</p>
+      <div class="seg" id="tFam"></div>
+      <div class="eq" id="tEq"></div>
+      <div id="tARow">
+        <div class="slider"><label for="tA">a</label><input type="range" id="tA"><output id="tAo"></output></div>
+      </div>
+      <label class="check" id="tAToggle" hidden><input type="checkbox" id="tAShow"> Also change <i style="font-family:'STIX Two Text',serif">a</i> (vertical stretch)</label>
+      <div class="slider"><label for="tH">h</label><input type="range" id="tH" min="-6" max="6" step="1"><output id="tHo"></output></div>
+      <div class="slider"><label for="tK">k</label><input type="range" id="tK" min="-6" max="6" step="1"><output id="tKo"></output></div>
+      <label class="check"><input type="checkbox" id="tGhost" checked> Show the parent graph</label>
+      <div class="sub-h">What each letter is doing</div>
+      <ul class="changes" id="tChanges"></ul>
+      <div class="box loc"><div class="lab">Locator point</div><div class="m" id="tLoc"></div></div>
+      <div class="box asym" id="tAsym" hidden></div>
+      <div class="sub-h">Where the parent’s points moved</div>
+      <p class="keynote">Each parent point (<i>x</i>, <i>y</i>) moves to (<i>x</i> + <i>h</i>, <i>a</i>·<i>y</i> + <i>k</i>).</p>
+      <table class="keys"><thead><tr><th>Parent point</th><th></th><th>New point</th></tr></thead><tbody id="tKeys"></tbody></table>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+
+    <!-- PREDICT -->
+    <section data-panel="predict" hidden>
+      <h2>Predict the graph</h2>
+      <p class="lede">Read the equation and predict its graph before you see it. Your prediction shows up as a dashed blue graph.</p>
+      <div class="seg" id="prMode">
+        <button data-m="mix" aria-pressed="true">Mixed</button>
+        <button data-m="spec" aria-pressed="false">Specific function</button>
+      </div>
+      <div class="seg" id="prFam" hidden></div>
+      <p class="lede" id="prPickMsg" hidden>Choose a parent function to practice.</p>
+      <div id="prBody">
+      <div class="eq" id="prEq"></div>
+      <div class="step" id="prFamStep">
+        <div class="lab">1. What parent function does this equation use?</div>
+        <div class="seg" id="prGFam"></div>
+      </div>
+      <div class="step">
+        <div class="lab" id="prLocLab">Drag the gold locator point to (<i>h</i>, <i>k</i>).</div>
+        <div class="readout" id="prLocRead"></div>
+      </div>
+      <div class="step">
+        <div class="lab" id="prDirLab">Which way does it go?</div>
+        <div class="seg stack" id="prDir"></div>
+      </div>
+      <div class="step" id="prStretchStep">
+        <div class="lab" id="prStrLab">Stretched, compressed, or neither?</div>
+        <div class="seg stack" id="prStretch"></div>
+      </div>
+      <div class="step" id="prAsymStep" hidden>
+        <div class="lab" id="prAsymLab">Write the equations of the asymptotes.</div>
+        <div class="field"><label for="prVA">Vertical</label><input id="prVA" autocomplete="off" spellcheck="false" placeholder="x = ?"></div>
+        <div class="field"><label for="prHA">Horizontal</label><input id="prHA" autocomplete="off" spellcheck="false" placeholder="y = ?"></div>
+      </div>
+      <button class="btn primary big" id="prCheck">Check my prediction</button>
+      <button class="btn primary big" id="prNext" hidden>Next equation</button>
+      <div class="result" id="prResult"></div>
+      </div>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+
+    <!-- PREDICT THE EQUATION -->
+    <section data-panel="peq" hidden>
+      <h2>Predict the equation</h2>
+      <p class="lede">Study the graph. Pick its family, then type <i>a</i>, <i>h</i>, and <i>k</i>. Your equation builds as you go.</p>
+      <div class="step">
+        <div class="lab">1. Which family is it?</div>
+        <div class="seg" id="peFam"></div>
+      </div>
+      <div class="step">
+        <div class="lab">2. Find <i>a</i>, <i>h</i>, and <i>k</i>.</div>
+        <div class="abc">
+          <label>a<input id="peA" inputmode="text" autocomplete="off" spellcheck="false" aria-label="a"></label>
+          <label>h<input id="peH" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="h"></label>
+          <label>k<input id="peK" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="k"></label>
+        </div>
+        <p class="tip">Start at the locator point (<i>h</i>, <i>k</i>). For <i>a</i>, you can type a fraction like 1/2 or −1/2.</p>
+      </div>
+      <div class="eq" id="peEq"></div>
+      <button class="btn primary big" id="peCheck">Check my equation</button>
+      <button class="btn primary big" id="peNext" hidden>Next graph</button>
+      <div class="result" id="peResult"></div>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+
+    <!-- FIND A -->
+    <section data-panel="finda" hidden>
+      <h2>Find <i>a</i></h2>
+      <p class="lede">The gold dot is the locator point. Compare how far the graph moves up or down to the purple point with how far the parent would move.</p>
+      <div class="seg" id="faLvl">
+        <button data-lvl="1" aria-pressed="true">Right 1</button>
+        <button data-lvl="2" aria-pressed="false">Tougher points</button>
+      </div>
+      <div class="eq" id="faEq"></div>
+      <div class="box loc"><div class="lab">Locator point</div><div class="m" id="faLoc"></div></div>
+      <div class="box" style="border-left:5px solid var(--key)"><div class="lab">Marked point</div><div class="m" id="faPt"></div></div>
+      <div class="step">
+        <div class="lab">What is <i>a</i>?</div>
+        <div class="field"><label for="faA"><i style="font-family:'STIX Two Text',serif;font-size:1.15rem">a</i> =</label><input id="faA" autocomplete="off" spellcheck="false" placeholder="like 3, −2, or 1/2"></div>
+      </div>
+      <button class="btn primary big" id="faCheck">Check</button>
+      <button class="btn primary big" id="faNext" hidden>Next graph</button>
+      <div class="result" id="faResult"></div>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+
+    <!-- MATCH -->
+    <section data-panel="match" hidden>
+      <h2>Match up</h2>
+      <p class="lede">Start the clock and all 12 cards turn face up. Tap a graph and then its equation (either order) to clear the pair. Each miss adds 3 seconds.</p>
+      <div class="seg" id="mmSet"></div>
+      <div class="mm-stats">
+        <div><b id="mmPairs">0 / 6</b><span>Pairs found</span></div>
+        <div><b id="mmMoves">0</b><span>Misses (+3 s each)</span></div>
+        <div><b id="mmTime">0:00.0</b><span>Time</span></div>
+      </div>
+      <div class="mm-best" id="mmBest"></div>
+      <div id="mmDone"></div>
+      <button class="btn primary big" id="mmNew">Deal a new board</button>
+      <div class="sub-h">Badges</div>
+      <div class="badges"></div>
+    </section>
+  </aside>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+const ACTIVITY_ID = 'transforming-parent-functions';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MINUS = '−';
+const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+/* ---------- storage ---------- */
+function load(key, fb){ try { const v = localStorage.getItem(ACTIVITY_ID + ':' + key); return v === null ? fb : JSON.parse(v); } catch(e){ return fb; } }
+function save(key, v){ try { localStorage.setItem(ACTIVITY_ID + ':' + key, JSON.stringify(v)); } catch(e){} }
+
+/* ---------- colors ---------- */
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  ['surface','paper','ink','muted','line','grid','axis','curve','ghost','guess','asym','key','loc-fill','loc-stroke','ok','bad','chip']
+    .forEach(k => C[k] = cs.getPropertyValue('--'+k).trim());
+}
+
+/* ---------- numbers ---------- */
+const close = (a,b) => Math.abs(a-b) < 1e-9;
+function num(v){                       // plain text, for tables and the canvas
+  if (close(v, Math.round(v))) v = Math.round(v);
+  else v = Math.round(v*100)/100;
+  return (v < 0 ? MINUS : '') + Math.abs(v);
+}
+function numH(v){                      // HTML, halves as stacked fractions
+  if (close(v, Math.round(v))) return num(v);
+  const t = Math.abs(v)*2;
+  if (close(t, Math.round(t))) return `${v < 0 ? MINUS : ''}<span class="frac"><span>${Math.round(t)}</span><span>2</span></span>`;
+  return num(v);
+}
+const pt = (x,y) => `(${num(x)}, ${num(y)})`;
+
+/* ---------- families ---------- */
+const FAMS = [
+  {id:'quad',  label:'Quadratic',      f:u => u*u},
+  {id:'abs',   label:'Absolute value', f:u => Math.abs(u)},
+  {id:'cubic', label:'Cubic',          f:u => u*u*u},
+  {id:'sqrt',  label:'Square root',    f:u => u >= 0 ? Math.sqrt(u) : NaN},
+  {id:'cbrt',  label:'Cube root',      f:u => Math.cbrt(u)},
+  {id:'rat',   label:'Rational',       f:u => u === 0 ? NaN : 1/u},
+];
+const FAM = Object.fromEntries(FAMS.map(f => [f.id, f]));
+const A_LIST = [-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3];
+const A_LIST_RAT = [-3,-2,-1,1,2,3];
+const aList = fam => fam === 'rat' ? A_LIST_RAT : A_LIST;
+
+function eqHTML(fam, a, h, k){
+  const PH = t => `<span class="ph">${t}</span>`;
+  const X = '<i>x</i>';
+  const inner = h === null ? `${X}&nbsp;${MINUS}&nbsp;${PH('h')}` : h === 0 ? X : `${X}&nbsp;${h > 0 ? MINUS : '+'}&nbsp;${Math.abs(h)}`;
+  const A = a === null ? PH('a') : a === 1 ? '' : a === -1 ? MINUS : numH(a);
+  const K = k === null ? `&nbsp;+&nbsp;${PH('k')}` : k === 0 ? '' : `&nbsp;${k > 0 ? '+' : MINUS}&nbsp;${Math.abs(k)}`;
+  let body;
+  switch (fam){
+    case 'quad':  body = h === 0 ? `${A}${X}<sup>2</sup>` : `${A}(${inner})<sup>2</sup>`; break;
+    case 'cubic': body = h === 0 ? `${A}${X}<sup>3</sup>` : `${A}(${inner})<sup>3</sup>`; break;
+    case 'abs':   body = `${A}|${inner}|`; break;
+    case 'sqrt':  body = `${A}${rad(inner)}`; break;
+    case 'cbrt':  body = `${A}${rad(inner, 3)}`; break;
+    case 'rat':   body = a === null ? `<span class="frac"><span>${PH('a')}</span><span>${inner}</span></span>`
+                    : `${a < 0 ? MINUS : ''}<span class="frac"><span>${numH(Math.abs(a))}</span><span>${inner}</span></span>`; break;
+  }
+  return `<i>y</i>&nbsp;=&nbsp;${body}${K}`;
+}
+function rad(inner, index){
+  return `<span class="rt${index ? ' idx' : ''}">${index ? `<span class="rt-i">${index}</span>` : ''}<svg class="rt-s" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0.4 14.2 L2.8 12.6 L6 23.2 L11.4 0.45 L12.6 0.45"/></svg><span class="rt-b">${inner}</span></span>`;
+}
+const evalF = (fam, a, h, k, x) => a*FAM[fam].f(x - h) + k;
+
+/* ---------- lesson content ---------- */
+const LESSON = {
+  quad: {
+    locName:'the vertex', xs:[-3,-2,-1,0,1,2,3],
+    pats:[
+      'From the vertex: over 1, up 1. Over 2, up 4. Over 3, up 9. The <i>y</i>-values are perfect squares.',
+      'Step by step from the vertex: up 1, then up 3, then up 5. The steps go up by odd numbers.',
+      'The graph is symmetric across the line <span class="m"><i>x</i> = 0</span>, so (2, 4) and (−2, 4) are mirror images.',
+      'It opens up, and the vertex is the lowest point.'],
+    D:'all real numbers', R:'<i>y</i> ≥ 0'
+  },
+  abs: {
+    locName:'the vertex', xs:[-3,-2,-1,0,1,2,3],
+    pats:[
+      'The graph is a V made of two straight pieces.',
+      'Slope on the right side is 1: over 1, up 1.',
+      'Slope on the left side is −1: moving right, each step goes down 1.',
+      'The graph is symmetric across the line <span class="m"><i>x</i> = 0</span>.'],
+    D:'all real numbers', R:'<i>y</i> ≥ 0'
+  },
+  cubic: {
+    locName:'the center (point of symmetry)', xs:[-2,-1,0,1,2],
+    pats:[
+      'From the center: over 1, up 1. Over 2, up 8. The <i>y</i>-values are perfect cubes.',
+      'Cubing a negative gives a negative, so the left side goes down: (−2, −8).',
+      'Spin the graph 180° around (0, 0) and it lands on itself. (2, 8) pairs with (−2, −8).',
+      'It flattens out right at the center, then gets steep fast.'],
+    D:'all real numbers', R:'all real numbers'
+  },
+  sqrt: {
+    locName:'the starting point (endpoint)', xs:[-1,0,1,4,9],
+    pats:[
+      'Pick perfect squares for <i>x</i> (0, 1, 4, 9) so the <i>y</i>-values come out as whole numbers.',
+      'You can’t take the square root of a negative, so the graph starts at (0, 0) and only goes right.',
+      'It rises quickly at first, then more and more slowly.',
+      'It’s the top half of the parabola <span class="m"><i>x</i> = <i>y</i><sup>2</sup></span> turned on its side.'],
+    D:'<i>x</i> ≥ 0', R:'<i>y</i> ≥ 0'
+  },
+  cbrt: {
+    locName:'the center (point of symmetry)', xs:[-8,-1,0,1,8],
+    pats:[
+      'Pick perfect cubes for <i>x</i> (−8, −1, 0, 1, 8) so the <i>y</i>-values come out as whole numbers.',
+      `Unlike square roots, you can take the cube root of a negative: <span class="m">${rad('−8', 3)} = −2</span>. So the graph goes both directions.`,
+      'It’s the cubic <span class="m"><i>y</i> = <i>x</i><sup>3</sup></span> turned on its side: swap the <i>x</i>- and <i>y</i>-values of each point.',
+      'Spin it 180° around (0, 0) and it lands on itself.'],
+    D:'all real numbers', R:'all real numbers'
+  },
+  rat: {
+    locName:'where the two asymptotes cross', xs:[-2,-1,-0.5,0,0.5,1,2],
+    pats:[
+      'At <span class="m"><i>x</i> = 0</span> you’d divide by zero, so there is no point there. That makes a vertical asymptote.',
+      'As <i>x</i> gets very large, 1/<i>x</i> gets close to 0 but never equals 0. That makes a horizontal asymptote.',
+      'The graph has two branches, one in quadrant I and one in quadrant III.',
+      'Swap pattern: (2, 0.5) and (0.5, 2) are both on the graph.'],
+    D:'<i>x</i> ≠ 0', R:'<i>y</i> ≠ 0'
+  }
+};
+
+/* ---------- drawing ---------- */
+function makeView(ctx, x0, y0, P, R, mini){
+  return { ctx, x0, y0, P, R, mini,
+    X: v => x0 + (v + R)/(2*R)*P,
+    Y: v => y0 + (R - v)/(2*R)*P,
+    ix: px => (px - x0)/P*2*R - R,
+    iy: py => R - (py - y0)/P*2*R };
+}
+function dot(ctx, x, y, r, fill, stroke, lw){
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.lineWidth = lw || 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+function arrowHead(ctx, x, y, dx, dy, col, size){
+  const L = Math.hypot(dx,dy) || 1; dx /= L; dy /= L; const px = -dy, py = dx;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x + dx*size*.5, y + dy*size*.5);
+  ctx.lineTo(x - dx*size*.5 + px*size*.45, y - dy*size*.5 + py*size*.45);
+  ctx.lineTo(x - dx*size*.5 - px*size*.45, y - dy*size*.5 - py*size*.45);
+  ctx.closePath(); ctx.fill();
+}
+function drawFrame(v){
+  const {ctx, x0, y0, P, R} = v;
+  ctx.fillStyle = C.paper; ctx.fillRect(x0, y0, P, P);
+  ctx.lineWidth = 1; ctx.strokeStyle = C.grid; ctx.beginPath();
+  for (let i = -R; i <= R; i++){
+    if (i === 0) continue;
+    const x = Math.round(v.X(i)) + .5, y = Math.round(v.Y(i)) + .5;
+    ctx.moveTo(x, y0); ctx.lineTo(x, y0 + P); ctx.moveTo(x0, y); ctx.lineTo(x0 + P, y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1.5; ctx.beginPath();
+  ctx.moveTo(v.X(0), y0); ctx.lineTo(v.X(0), y0 + P); ctx.moveTo(x0, v.Y(0)); ctx.lineTo(x0 + P, v.Y(0)); ctx.stroke();
+  if (!v.mini){
+    const step = P < 380 ? 5 : 2;
+    ctx.fillStyle = C.muted; ctx.font = '500 11px Lexend, system-ui, sans-serif';
+    for (let i = -R + step; i < R; i += step){
+      if (i === 0) continue;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(num(i), v.X(i), v.Y(0) + 4);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(num(i), v.X(0) - 5, v.Y(i));
+    }
+    ctx.fillStyle = C.axis; ctx.font = 'italic 17px "STIX Two Text", Georgia, serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('x', x0 + P - 5, v.Y(0) - 3);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('y', v.X(0) + 6, y0 + 3);
+  }
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, y0 + .5, P - 1, P - 1);
+}
+/* sample a curve into runs of points (unit coordinates) */
+function curveRuns(v, fam, a, h, k){
+  const R = v.R, BIG = R*4, runs = [];
+  const clampY = y => Math.max(-BIG, Math.min(BIG, y));
+  if (fam === 'rat'){
+    [-1, 1].forEach(side => {
+      const pts = [], lo = Math.log(1e-3), hi = Math.log(4*R);
+      for (let i = 0; i <= 500; i++){
+        const u = side*Math.exp(lo + (hi - lo)*i/500), x = u + h;
+        pts.push([x, clampY(a/u + k)]);
+      }
+      if (side < 0) pts.reverse();
+      runs.push({pts, startDot:false});
+    });
+    return runs;
+  }
+  const xs = fam === 'sqrt' ? h : -R - 1, xe = R + 1, N = 900, pts = [];
+  if (xe <= xs) return runs;
+  for (let i = 0; i <= N; i++){
+    const x = xs + (xe - xs)*i/N, y = evalF(fam, a, h, k, x);
+    if (Number.isFinite(y)) pts.push([x, clampY(y)]);
+  }
+  runs.push({pts, startDot: fam === 'sqrt'});
+  return runs;
+}
+function drawCurve(v, fam, a, h, k, o = {}){
+  const {ctx} = v, col = o.color || C.curve, sc = v.mini ? .6 : 1;
+  const runs = curveRuns(v, fam, a, h, k), R = v.R;
+  const inside = p => p[0] >= -R && p[0] <= R && p[1] >= -R && p[1] <= R;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(v.x0, v.y0, v.P, v.P); ctx.clip();
+  ctx.strokeStyle = col; ctx.lineWidth = (o.width || 3.2)*sc; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (o.dash) ctx.setLineDash(o.dash);
+  runs.forEach(r => { ctx.beginPath(); r.pts.forEach((p,i) => { const x = v.X(p[0]), y = v.Y(p[1]); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }); ctx.stroke(); });
+  ctx.restore();
+  if (o.noEnds) return;
+  runs.forEach(r => {
+    let f = r.pts.findIndex(inside), l = -1;
+    for (let i = r.pts.length - 1; i >= 0; i--) if (inside(r.pts[i])){ l = i; break; }
+    if (f < 0) return;
+    const ends = [[f, 1, r.startDot && f === 0], [l, -1, false]];
+    ends.forEach(([idx, step, isDot]) => {
+      const p = r.pts[idx], px = v.X(p[0]), py = v.Y(p[1]);
+      if (isDot){ dot(ctx, px, py, 5*sc, col); return; }
+      let j = idx;
+      while (j + step >= 0 && j + step < r.pts.length && Math.hypot(v.X(r.pts[j][0]) - px, v.Y(r.pts[j][1]) - py) < 10) j += step;
+      const q = r.pts[j];
+      arrowHead(ctx, px, py, px - v.X(q[0]), py - v.Y(q[1]), col, 14*sc);
+    });
+  });
+}
+function drawAsym(v, h, k, o = {}){
+  const {ctx, x0, y0, P} = v, col = o.color || C.asym;
+  ctx.save(); ctx.setLineDash([7,6]); ctx.strokeStyle = col; ctx.lineWidth = v.mini ? 1.2 : 2;
+  ctx.beginPath(); ctx.moveTo(v.X(h), y0); ctx.lineTo(v.X(h), y0 + P); ctx.moveTo(x0, v.Y(k)); ctx.lineTo(x0 + P, v.Y(k)); ctx.stroke();
+  ctx.restore();
+  if (!o.labels) return;
+  const label = (t, x, y, al, bl) => {
+    ctx.font = 'italic 16px "STIX Two Text", Georgia, serif'; ctx.textAlign = al; ctx.textBaseline = bl;
+    const w = ctx.measureText(t).width, bx = al === 'left' ? x : al === 'right' ? x - w : x - w/2, by = bl === 'top' ? y : y - 18;
+    ctx.fillStyle = C.paper; ctx.fillRect(bx - 4, by - 1, w + 8, 20);
+    ctx.fillStyle = col; ctx.fillText(t, x, y);
+  };
+  const vx = v.X(h), onRight = h < v.R - 3;
+  label(`x = ${num(h)}`, vx + (onRight ? 7 : -7), y0 + 8, onRight ? 'left' : 'right', 'top');
+  const hy = v.Y(k), below = k > -v.R + 2;
+  label(`y = ${num(k)}`, x0 + P - 8, hy + (below ? 6 : -6), 'right', below ? 'top' : 'bottom');
+}
+function drawLocator(v, x, y, o = {}){
+  const {ctx} = v, r = v.mini ? 4 : 8;
+  if (o.ghost){ dot(ctx, v.X(x), v.Y(y), r, null, o.color || C.guess, 2.5); return; }
+  dot(ctx, v.X(x), v.Y(y), r, C['loc-fill'], C['loc-stroke'], 2.5);
+  if (o.label){
+    ctx.font = '600 13px Lexend, system-ui, sans-serif';
+    const t = pt(x, y), w = ctx.measureText(t).width;
+    let lx = o.left ? v.X(x) - 12 - w : v.X(x) + 12, ly = v.Y(y) - 12;
+    if (lx + w > v.x0 + v.P - 4) lx = v.X(x) - 12 - w;
+    if (lx < v.x0 + 4) lx = v.X(x) + 12;
+    if (ly < v.y0 + 14) ly = v.Y(y) + 22;
+    ctx.fillStyle = C.paper; ctx.fillRect(lx - 4, ly - 14, w + 8, 19);
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, lx, ly);
+  }
+}
+
+/* ---------- canvas ---------- */
+const cv = $('#cv'); const ctx = cv.getContext('2d');
+let W = 600, H = 600, dpr = 1, VIEW = null;
+function layout(){
+  W = Math.max(280, $('#stage').clientWidth - 20);
+  const P = Math.min(W - 8, 660);
+  H = P + 8;
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  VIEW = makeView(ctx, Math.round((W - P)/2), 4, P, 10, false);
+}
+function clearCanvas(){ ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); }
+
+/* ---------- state, XP, badges ---------- */
+const st = {
+  mode:'parent',
+  xp: load('xp', 0), streak: 0,
+  badges: new Set(load('badges', [])),
+  seen: new Set(load('seen', [])),
+  tried: load('tried', {}),
+  predFams: new Set(load('predFams', [])),
+  matched: new Set(load('matched', [])),
+  best: load('best', {}),
+  eqCorrect: load('eqCorrect', 0),
+  aCorrect: load('aCorrect', 0)
+};
+const BADGES = [
+  {id:'parents', name:'Met the family'},
+  {id:'slider',  name:'Slider scientist'},
+  {id:'mirror',  name:'Mirror, mirror'},
+  {id:'first',   name:'First prediction'},
+  {id:'streak3', name:'Three in a row'},
+  {id:'streak5', name:'Five in a row'},
+  {id:'asym',    name:'Asymptote ace'},
+  {id:'allfam',  name:'Whole family'},
+  {id:'eqb',     name:'Equation builder'},
+  {id:'afind',   name:'Stretch detective'},
+  {id:'mparent', name:'Parent match'},
+  {id:'mall',    name:'Family matcher'},
+];
+const BADGE_TIPS = {
+  parents:'Look at all six parent functions', slider:'Move every slider for every family', mirror:'Make a negative',
+  first:'Get a prediction right', streak3:'3 correct predictions in a row', streak5:'5 correct predictions in a row',
+  asym:'Write both asymptote equations correctly', allfam:'Predict one of every family correctly',
+  eqb:'Write 5 equations correctly in Predict the equation',
+  afind:'Find a correctly 5 times',
+  mparent:'Clear the parent functions match', mall:'Clear all six family matches'
+};
+function award(id){
+  if (st.badges.has(id)) return;
+  st.badges.add(id); save('badges', [...st.badges]);
+  toast(`Badge earned: ${BADGES.find(b => b.id === id).name}`);
+  renderBadges(); renderStats();
+}
+function addXP(v){
+  const before = Math.floor(st.xp/300);
+  st.xp += v; save('xp', st.xp);
+  if (Math.floor(st.xp/300) > before) setTimeout(() => toast(`Level up! You’re now level ${Math.floor(st.xp/300)+1}.`), 900);
+  renderStats();
+}
+function renderStats(){
+  $('#sLevel').textContent = 'Level ' + (Math.floor(st.xp/300)+1);
+  $('#sXP').textContent = st.xp + ' XP';
+  $('#sBar').style.width = ((st.xp % 300)/300*100) + '%';
+  $('#sStreak').textContent = st.streak;
+  $('#sBadges').textContent = st.badges.size;
+}
+function renderBadges(){
+  const html = BADGES.map(b => `<span class="badge ${st.badges.has(b.id)?'on':''}" title="${BADGE_TIPS[b.id]}">${b.name}</span>`).join('');
+  $$('.badges').forEach(el => el.innerHTML = html);
+}
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function famButtons(container, current, onPick, extra){
+  const list = (extra ? [extra] : []).concat(FAMS.map(f => ({id:f.id, label:f.label})));
+  container.innerHTML = list.map(f => `<button data-fam="${f.id}" aria-pressed="${f.id === current}">${f.label}</button>`).join('');
+  container.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ((container.id === 'peFam' && PE.done) || (container.id === 'prGFam' && PR.done)) return;
+    container.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    onPick(b.dataset.fam);
+  };
+}
+
+/* ================= PARENT FUNCTIONS ================= */
+const PA = { fam:'quad', sel:null };
+function parentRender(){
+  const fam = PA.fam, L = LESSON[fam];
+  $('#pEq').innerHTML = eqHTML(fam, 1, 0, 0);
+  $('#pLoc').innerHTML = `<span class="m">(0, 0)</span>, ${L.locName}`;
+  $('#pChart').innerHTML = L.xs.map((x, i) => {
+    const y = FAM[fam].f(x);
+    const yc = Number.isFinite(y) ? num(y) : `<span>${fam === 'rat' ? 'undefined' : 'not real'}</span>`;
+    return `<tr tabindex="0" data-i="${i}" class="${PA.sel === i ? 'sel' : ''}"><td>${num(x)}</td><td class="${Number.isFinite(y) ? '' : 'und'}">${yc}</td></tr>`;
+  }).join('');
+  $('#pPat').innerHTML = L.pats.map(p => `<li>${p}</li>`).join('');
+  $('#pDR').innerHTML = `<b>Domain:</b> <span class="m">${L.D}</span> &nbsp; <b>Range:</b> <span class="m">${L.R}</span>`;
+  const as = $('#pAsym');
+  as.hidden = fam !== 'rat';
+  if (fam === 'rat') as.innerHTML = `<div class="lab">Asymptotes (write each one as the equation of a line)</div>
+    <div>Vertical asymptote: <span class="m"><i>x</i> = 0</span></div>
+    <div>Horizontal asymptote: <span class="m"><i>y</i> = 0</span></div>`;
+  st.seen.add(fam); save('seen', [...st.seen]);
+  if (FAMS.every(f => st.seen.has(f.id))) award('parents');
+  draw();
+}
+function drawParent(){
+  const v = VIEW, fam = PA.fam, L = LESSON[fam];
+  drawFrame(v);
+  if (fam === 'rat') drawAsym(v, 0, 0, {labels:true});
+  drawCurve(v, fam, 1, 0, 0);
+  L.xs.forEach((x, i) => {
+    const y = FAM[fam].f(x);
+    if (!Number.isFinite(y) || Math.abs(y) > 10) return;
+    if (x === 0 && y === 0) return;
+    const s = PA.sel === i;
+    dot(ctx, v.X(x), v.Y(y), s ? 7 : 5, C.key, C.paper, 1.5);
+  });
+  drawLocator(v, 0, 0);
+  if (PA.sel !== null){
+    const x = L.xs[PA.sel], y = FAM[fam].f(x);
+    if (Number.isFinite(y) && Math.abs(y) <= 10){
+      ctx.font = '600 13px Lexend, system-ui, sans-serif';
+      const t = pt(x, y), w = ctx.measureText(t).width;
+      let lx = v.X(x) + 12; if (lx + w > v.x0 + v.P - 4) lx = v.X(x) - 12 - w;
+      let ly = v.Y(y) - 10; if (ly < v.y0 + 16) ly = v.Y(y) + 22;
+      ctx.fillStyle = C.paper; ctx.fillRect(lx - 4, ly - 14, w + 8, 19);
+      ctx.fillStyle = C.key; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, lx, ly);
+    }
+  }
+}
+function pickRow(tr){
+  const i = +tr.dataset.i;
+  PA.sel = PA.sel === i ? null : i;
+  $$('#pChart tr').forEach(r => r.classList.toggle('sel', +r.dataset.i === PA.sel));
+  draw();
+}
+$('#pChart').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) pickRow(tr); });
+$('#pChart').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ const tr = e.target.closest('tr'); if (tr){ e.preventDefault(); pickRow(tr); } } });
+
+/* ================= TRANSFORMATIONS ================= */
+const TR = { fam:'quad', a:1, h:0, k:0, showA:false };
+function trSetup(){
+  const list = aList(TR.fam);
+  if (!list.includes(TR.a)) TR.a = 1;
+  const isRat = TR.fam === 'rat';
+  $('#tAToggle').hidden = !isRat;
+  if (isRat && !TR.showA) TR.a = 1;
+  $('#tARow').hidden = isRat && !TR.showA;
+  const aEl = $('#tA'); aEl.min = 0; aEl.max = list.length - 1; aEl.step = 1; aEl.value = list.indexOf(TR.a);
+  $('#tH').value = TR.h; $('#tK').value = TR.k;
+}
+function trRender(){
+  const {fam, a, h, k} = TR;
+  $('#tAo').textContent = num(a); $('#tHo').textContent = num(h); $('#tKo').textContent = num(k);
+  $('#tEq').innerHTML = eqHTML(fam, a, h, k);
+  const items = [];
+  const showA = fam !== 'rat' || TR.showA;
+  if (showA){
+    const m = Math.abs(a);
+    let t = m === 1 ? 'no stretch or compression' : m > 1 ? `vertical stretch by a factor of ${num(m)}` : `vertical compression by a factor of ${numH(m)}`;
+    if (a < 0) t = `reflection: the graph flips upside down, plus ${t}`;
+    items.push(`<span class="m"><i>a</i> = ${numH(a)}</span>: ${t}`);
+  }
+  items.push(`<span class="m"><i>h</i> = ${num(h)}</span>: ${h === 0 ? 'no horizontal shift' : `shift ${h > 0 ? 'right' : 'left'} ${Math.abs(h)}`}` +
+    (h !== 0 ? ` <span style="color:var(--muted)">(inside, <span class="m"><i>x</i> ${h > 0 ? MINUS : '+'} ${Math.abs(h)}</span> means <span class="m"><i>h</i> = ${num(h)}</span>)</span>` : ''));
+  items.push(`<span class="m"><i>k</i> = ${num(k)}</span>: ${k === 0 ? 'no vertical shift' : `shift ${k > 0 ? 'up' : 'down'} ${Math.abs(k)}`}`);
+  $('#tChanges').innerHTML = items.map(t => `<li>${t}</li>`).join('');
+  $('#tLoc').innerHTML = `(<i>h</i>, <i>k</i>) = ${pt(h, k)}`;
+  const as = $('#tAsym'); as.hidden = fam !== 'rat';
+  if (fam === 'rat') as.innerHTML = `<div class="lab">Asymptotes</div>
+    <div>Vertical: <span class="m"><i>x</i> = <i>h</i></span>, so <span class="m"><i>x</i> = ${num(h)}</span></div>
+    <div>Horizontal: <span class="m"><i>y</i> = <i>k</i></span>, so <span class="m"><i>y</i> = ${num(k)}</span></div>`;
+  $('#tKeys').innerHTML = keyPoints(fam).map(([x, y]) =>
+    `<tr><td>${pt(x, y)}</td><td class="arrow">→</td><td>${pt(x + h, a*y + k)}</td></tr>`).join('');
+  draw();
+}
+function keyPoints(fam){
+  const xs = {quad:[-2,-1,0,1,2], abs:[-2,-1,0,1,2], cubic:[-2,-1,0,1,2], sqrt:[0,1,4,9], cbrt:[-8,-1,0,1,8], rat:[-2,-1,-0.5,0.5,1,2]}[fam];
+  return xs.map(x => [x, FAM[fam].f(x)]);
+}
+function drawTrans(){
+  const v = VIEW, {fam, a, h, k} = TR;
+  drawFrame(v);
+  if ($('#tGhost').checked){
+    if (fam === 'rat') drawAsym(v, 0, 0, {color:C.ghost});
+    drawCurve(v, fam, 1, 0, 0, {color:C.ghost, width:2, dash:[6,6], noEnds:true});
+  }
+  if (fam === 'rat') drawAsym(v, h, k, {labels:true});
+  drawCurve(v, fam, a, h, k);
+  keyPoints(fam).forEach(([x, y]) => {
+    const nx = x + h, ny = a*y + k;
+    if ((x === 0 && y === 0) || Math.abs(nx) > 10 || Math.abs(ny) > 10) return;
+    dot(ctx, v.X(nx), v.Y(ny), 5, C.key, C.paper, 1.5);
+  });
+  drawLocator(v, h, k, {label:true});
+}
+function trTry(slider){
+  const t = st.tried[TR.fam] || (st.tried[TR.fam] = []);
+  if (!t.includes(slider)){ t.push(slider); save('tried', st.tried); addXP(5); }
+  const done = f => { const s = st.tried[f.id] || []; return ['h','k'].every(x => s.includes(x)) && (f.id === 'rat' || s.includes('a')); };
+  if (FAMS.every(done)) award('slider');
+}
+$('#tA').addEventListener('input', e => { TR.a = aList(TR.fam)[+e.target.value]; if (TR.a < 0) award('mirror'); trTry('a'); trRender(); });
+$('#tH').addEventListener('input', e => { TR.h = +e.target.value; trTry('h'); trRender(); });
+$('#tK').addEventListener('input', e => { TR.k = +e.target.value; trTry('k'); trRender(); });
+$('#tGhost').addEventListener('change', draw);
+$('#tAShow').addEventListener('change', e => { TR.showA = e.target.checked; trSetup(); trRender(); });
+
+/* ================= PREDICT ================= */
+const PR = { mode:'mix', pick:null, gFam:null, fam:'quad', a:1, h:0, k:0, gx:0, gy:0, dir:null, str:null, done:false, last:null };
+const DIRS = {
+  quad:  ['Opens up', 'Opens down'],
+  abs:   ['Opens up', 'Opens down'],
+  sqrt:  ['Goes up and to the right', 'Goes down and to the right'],
+  cubic: ['Rises from left to right', 'Falls from left to right'],
+  cbrt:  ['Rises from left to right', 'Falls from left to right'],
+  rat:   ['Branches in the top right and bottom left', 'Branches in the top left and bottom right'],
+};
+const STRETCH = [
+  {id:'s', html:'Stretched (|<i>a</i>| &gt; 1)', mag:2},
+  {id:'c', html:'Compressed (0 &lt; |<i>a</i>| &lt; 1)', mag:.5},
+  {id:'n', html:'Neither (|<i>a</i>| = 1)', mag:1},
+];
+const strOf = a => Math.abs(a) > 1 ? 's' : Math.abs(a) < 1 ? 'c' : 'n';
+function prNew(){
+  const spec = PR.mode === 'spec';
+  $('#prFam').hidden = !spec;
+  $('#prPickMsg').hidden = !(spec && !PR.pick);
+  $('#prBody').hidden = spec && !PR.pick;
+  if (spec && !PR.pick){ draw(); return; }
+  let fam, a, h, k, tries = 0;
+  do {
+    fam = spec ? PR.pick : pick(FAMS).id;
+    a = fam === 'rat' ? pick([1,-1]) : pick([1,-1,2,-2,3,-3,0.5,-0.5]);
+    h = ri(-5,5); k = ri(-5,5);
+    tries++;
+  } while (tries < 20 && PR.last && PR.last.fam === fam && PR.last.h === h && PR.last.k === k);
+  Object.assign(PR, {fam, a, h, k, strOK:false, gFam: spec ? fam : null, gx:0, gy:0, dir:null, str:null, done:false, last:{fam, h, k}});
+  $('#prEq').innerHTML = eqHTML(fam, a, h, k);
+  $('#prFamStep').hidden = spec;
+  $$('#prGFam button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  const o = spec ? 0 : 1;
+  $('#prLocLab').innerHTML = `${1+o}. Drag the gold locator point to (<i>h</i>, <i>k</i>).`;
+  $('#prDirLab').innerHTML = `${2+o}. Which way does it go?`;
+  $('#prStrLab').innerHTML = `${3+o}. Stretched, compressed, or neither?`;
+  $('#prAsymLab').innerHTML = `${3+o}. Write the equations of the asymptotes.`;
+  $('#prVA').value = ''; $('#prHA').value = '';
+  $('#prResult').innerHTML = ''; $('#prCheck').hidden = false; $('#prNext').hidden = true;
+  prSteps(); prLocRead(); draw();
+}
+function prSteps(){             // choices follow the parent function the student picked
+  const g = PR.gFam;
+  if (!g){
+    $('#prDir').innerHTML = '<p class="readout" style="margin:0">Answer question 1 first.</p>';
+    $('#prStretchStep').hidden = false; $('#prAsymStep').hidden = true;
+    $('#prStretch').innerHTML = '<p class="readout" style="margin:0">Answer question 1 first.</p>';
+    return;
+  }
+  $('#prDir').innerHTML = DIRS[g].map((t, i) => `<button data-v="${i}" aria-pressed="${PR.dir === i}">${t}</button>`).join('');
+  const rat = g === 'rat';
+  $('#prStretchStep').hidden = rat; $('#prAsymStep').hidden = !rat;
+  $('#prStretch').innerHTML = STRETCH.map(x => `<button data-v="${x.id}" aria-pressed="${PR.str === x.id}">${x.html}</button>`).join('');
+}
+function prLocRead(){ $('#prLocRead').innerHTML = `Your locator point: <span class="m">${pt(PR.gx, PR.gy)}</span>. Drag it, tap the graph, or use the arrow keys.`; }
+function guessA(){
+  if (PR.dir === null || !PR.gFam) return null;
+  const sign = PR.dir === 0 ? 1 : -1;
+  if (PR.gFam === 'rat') return sign*Math.abs(PR.a);
+  if (PR.str === null) return sign;
+  if (PR.str === strOf(PR.a)) return sign*Math.abs(PR.a);   // right choice: use the equation's |a|
+  return sign*STRETCH.find(x => x.id === PR.str).mag;        // wrong choice: show what that choice looks like
+}
+function drawAStep(v, h, k, a){   // right 1, then up or down |a|, labeled with a
+  const c = v.ctx, x1 = v.X(h + 1), y0 = v.Y(k), y1 = v.Y(k + a);
+  c.save(); c.strokeStyle = C.key; c.lineWidth = 2; c.setLineDash([5,4]);
+  c.beginPath(); c.moveTo(v.X(h), y0); c.lineTo(x1, y0); c.lineTo(x1, y1); c.stroke(); c.restore();
+  dot(c, x1, y1, 6, C.key, C.paper, 2);
+  c.font = '600 13px Lexend, system-ui, sans-serif';
+  const tag = (t, x, y, al, bl) => {
+    c.textAlign = al; c.textBaseline = bl;
+    const w = c.measureText(t).width, bx = al === 'left' ? x : al === 'right' ? x - w : x - w/2, by = bl === 'top' ? y : bl === 'bottom' ? y - 16 : y - 8;
+    c.fillStyle = C.paper; c.fillRect(bx - 3, by - 1, w + 6, 18);
+    c.fillStyle = C.key; c.fillText(t, x, y);
+  };
+  tag('right 1', (v.X(h) + x1)/2 + 4, y0 + (a > 0 ? 9 : -9), 'left', a > 0 ? 'top' : 'bottom');
+  tag(`a = ${num(a)}`, x1 + 7, (y0 + y1)/2, 'left', 'middle');
+}
+function drawPredict(){
+  const v = VIEW, {fam, a, h, k} = PR;
+  drawFrame(v);
+  if ($('#prBody').hidden) return;
+  const ga = guessA();
+  if (PR.done){
+    if (fam === 'rat') drawAsym(v, h, k, {labels:true});
+    if (ga !== null) drawCurve(v, PR.gFam, ga, PR.gx, PR.gy, {color:C.guess, width:2.4, dash:[8,6]});
+    drawCurve(v, fam, a, h, k);
+    if (PR.strOK) drawAStep(v, h, k, a);
+    if (PR.gx !== h || PR.gy !== k) drawLocator(v, PR.gx, PR.gy, {ghost:true});
+    drawLocator(v, h, k, {label:true, left:PR.strOK});
+    return;
+  }
+  if (PR.gFam === 'rat') drawAsym(v, PR.gx, PR.gy, {color:C.guess});
+  if (ga !== null) drawCurve(v, PR.gFam, ga, PR.gx, PR.gy, {color:C.guess, width:2.4, dash:[8,6]});
+  drawLocator(v, PR.gx, PR.gy, {label:true});
+}
+function parseLine(s, letter){
+  const t = s.replace(/\s+/g, '').replace(/[−–—]/g, '-').toLowerCase();
+  if (!t) return {err:'blank'};
+  const m = t.match(/^([xy])=([+-]?\d+(?:\.\d+)?)$/);
+  if (m) return {letter:m[1], val:+m[2]};
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(t)) return {err:'number', val:+t};
+  const r = t.match(/^([+-]?\d+(?:\.\d+)?)=([xy])$/);
+  if (r) return {letter:r[2], val:+r[1]};
+  return {err:'form'};
+}
+function prCheck(){
+  const {fam, a, h, k} = PR, rat = fam === 'rat', gRat = PR.gFam === 'rat';
+  if (!PR.gFam){ toast('Choose the parent function first.'); return; }
+  if (PR.dir === null){ toast('Choose which way the graph goes first.'); return; }
+  if (!gRat && PR.str === null){ toast('Choose stretched, compressed, or neither first.'); return; }
+  const lines = []; let allOK = true;
+  if (PR.mode === 'mix'){
+    if (PR.gFam === fam) lines.push(['y', `${FAM[fam].label} parent function, <span class="m">${eqHTML(fam, 1, 0, 0)}</span>`]);
+    else { lines.push(['n', `This equation uses the ${FAM[fam].label.toLowerCase()} parent function, <span class="m">${eqHTML(fam, 1, 0, 0)}</span>.`]); allOK = false; }
+  }
+  // locator
+  const locOK = PR.gx === h && PR.gy === k;
+  if (locOK) lines.push(['y', `Locator point <span class="m">${pt(h, k)}</span>`]);
+  else {
+    let hint = `The locator point is (<i>h</i>, <i>k</i>) = <span class="m">${pt(h, k)}</span>.`;
+    if (PR.gx !== h && PR.gx === -h) hint += ` Check the sign of <i>h</i>: <span class="m"><i>x</i> ${h > 0 ? MINUS : '+'} ${Math.abs(h)}</span> moves the graph ${h > 0 ? 'right' : 'left'}, so <i>h</i> = ${num(h)}.`;
+    else if (PR.gx !== h) hint += ` Read <i>h</i> from inside: the number with <i>x</i>, with its sign flipped.`;
+    if (PR.gy !== k && PR.gy === -k) hint += ` Check the sign of <i>k</i>: ${k > 0 ? '+' : MINUS} ${Math.abs(k)} outside moves the graph ${k > 0 ? 'up' : 'down'}.`;
+    else if (PR.gy !== k) hint += ` Read <i>k</i> from the number added or subtracted outside.`;
+    lines.push(['n', hint]); allOK = false;
+  }
+  // direction
+  const dirOK = (PR.dir === 0) === (a > 0);
+  if (dirOK) lines.push(['y', `${DIRS[fam][PR.dir]}`]);
+  else { lines.push(['n', `<i>a</i> = ${numH(a)} is ${a > 0 ? 'positive' : 'negative'}, so it ${DIRS[fam][a > 0 ? 0 : 1].toLowerCase()}.`]); allOK = false; }
+  // stretch or asymptotes
+  if (!rat){
+    const want = strOf(a);
+    PR.strOK = !gRat && PR.str === want;
+    if (PR.strOK) lines.push(['y', STRETCH.find(s => s.id === want).html.replace(/ \(.*\)$/, '')]);
+    else { lines.push(['n', `|<i>a</i>| = ${numH(Math.abs(a))}, so the graph is ${want === 's' ? 'stretched (steeper)' : want === 'c' ? 'compressed (flatter)' : 'neither stretched nor compressed'}.`]); allOK = false; }
+  } else {
+    const chk = (inp, letter, val, name) => {
+      const p = parseLine(inp, letter);
+      if (!p.err && p.letter === letter && close(p.val, val)) return ['y', `${name} asymptote <span class="m"><i>${letter}</i> = ${num(val)}</span>`];
+      let why;
+      if (p.err === 'blank') why = `Write the ${name.toLowerCase()} asymptote as an equation.`;
+      else if (p.err === 'number') why = close(p.val, val) ? `Right number. Now write it as an equation of a line: <span class="m"><i>${letter}</i> = ${num(val)}</span>.` : `Write it as an equation of a line. ${letter === 'x' ? `The vertical asymptote is <span class="m"><i>x</i> = <i>h</i></span>: here <span class="m"><i>x</i> = ${num(h)}</span>.` : `The horizontal asymptote is <span class="m"><i>y</i> = <i>k</i></span>: here <span class="m"><i>y</i> = ${num(k)}</span>.`}`;
+      else if (p.err === 'form') why = `Write it in the form <span class="m"><i>${letter}</i> = </span>a number.`;
+      else if (p.letter !== letter) why = `A ${name.toLowerCase()} line has the form <span class="m"><i>${letter}</i> = </span>a number. ${letter === 'x' ? 'Vertical lines use <i>x</i>.' : 'Horizontal lines use <i>y</i>.'}`;
+      else if (close(p.val, -val)) why = `Check the sign. ${letter === 'x' ? `The vertical asymptote is <span class="m"><i>x</i> = <i>h</i></span>, and <i>h</i> = ${num(h)}.` : `The horizontal asymptote is <span class="m"><i>y</i> = <i>k</i></span>, and <i>k</i> = ${num(k)}.`}`;
+      else why = letter === 'x' ? `The vertical asymptote is <span class="m"><i>x</i> = <i>h</i></span>: here <span class="m"><i>x</i> = ${num(h)}</span>.` : `The horizontal asymptote is <span class="m"><i>y</i> = <i>k</i></span>: here <span class="m"><i>y</i> = ${num(k)}</span>.`;
+      return ['n', why];
+    };
+    if (!gRat){
+      lines.push(['n', `Rational functions have asymptotes: <span class="m"><i>x</i> = <i>h</i></span>, here <span class="m"><i>x</i> = ${num(h)}</span>, and <span class="m"><i>y</i> = <i>k</i></span>, here <span class="m"><i>y</i> = ${num(k)}</span>.`]);
+      allOK = false;
+    } else {
+      const va = chk($('#prVA').value, 'x', h, 'Vertical'), ha = chk($('#prHA').value, 'y', k, 'Horizontal');
+      lines.push(va, ha);
+      if (va[0] === 'n' || ha[0] === 'n') allOK = false;
+      else award('asym');
+    }
+  }
+  PR.done = true;
+  if (allOK){
+    st.streak++;
+    const bonus = st.streak >= 3 ? 10 : 0;
+    addXP(30 + bonus);
+    award('first');
+    if (st.streak >= 3) award('streak3');
+    if (st.streak >= 5) award('streak5');
+    st.predFams.add(fam); save('predFams', [...st.predFams]);
+    if (FAMS.every(f => st.predFams.has(f.id))) award('allfam');
+    toast(st.streak > 1 ? `Correct! Streak: ${st.streak}` : 'Correct!');
+  } else st.streak = 0;
+  renderStats();
+  $('#prResult').innerHTML = `<h3 class="${allOK ? 'okc' : 'badc'}">${allOK ? `Correct · +${30 + (st.streak >= 3 ? 10 : 0)} XP` : 'Not yet. Compare your dashed graph to the real one.'}</h3>
+    <ul>${lines.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}</ul>`;
+  $('#prCheck').hidden = true; $('#prNext').hidden = false; $('#prNext').focus({preventScroll:true});
+  draw();
+}
+$('#prDir').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || PR.done) return;
+  PR.dir = +b.dataset.v; $$('#prDir button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+});
+$('#prStretch').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || PR.done) return;
+  PR.str = b.dataset.v; $$('#prStretch button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+});
+$('#prCheck').addEventListener('click', prCheck);
+$('#prNext').addEventListener('click', prNew);
+['#prVA', '#prHA'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !PR.done) prCheck(); }));
+function prMoveTo(x, y){
+  PR.gx = Math.max(-9, Math.min(9, Math.round(x)));
+  PR.gy = Math.max(-9, Math.min(9, Math.round(y)));
+  prLocRead(); draw();
+}
+
+/* ================= PREDICT THE EQUATION ================= */
+const PE = { fam:'quad', a:1, h:0, k:0, gFam:null, done:false, last:null };
+const FAM_LOOK = {
+  quad:'a U shape that curves smoothly at the vertex',
+  abs:'a V shape with straight sides and a sharp corner',
+  cubic:'an S shape that goes off in opposite directions and flattens at the center',
+  sqrt:'half of a sideways parabola that starts at an endpoint and goes one way',
+  cbrt:'a sideways S that goes both ways and is steepest at the center',
+  rat:'two separate branches that hug a vertical and a horizontal asymptote'
+};
+function parseNum(str, allowFrac){
+  let t = str.replace(/\s+/g, '').replace(/[−–—]/g, '-').replace('½', '1/2');
+  if (t === '') return null;
+  if (allowFrac && (t === '-' || t === '+')) return t === '-' ? -1 : 1;
+  if (allowFrac){
+    const f = t.match(/^([+-]?)(\d+)\/(\d+)$/);
+    if (f && +f[3] !== 0) return (f[1] === '-' ? -1 : 1)*(+f[2])/(+f[3]);
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return +t;
+    return NaN;
+  }
+  return /^[+-]?\d+$/.test(t) ? +t : NaN;
+}
+function peVals(){
+  return { a: parseNum($('#peA').value, true), h: parseNum($('#peH').value, false), k: parseNum($('#peK').value, false) };
+}
+function peNew(){
+  let fam, a, h, k, tries = 0;
+  do {
+    fam = pick(FAMS).id;
+    a = fam === 'rat' ? pick([1,-1]) : pick([-3,-2,-1,-0.5,0.5,1,2,3]);
+    h = ri(-4,4); k = ri(-4,4); tries++;
+  } while (tries < 20 && PE.last && PE.last.fam === fam && PE.last.h === h && PE.last.k === k);
+  Object.assign(PE, {fam, a, h, k, gFam:null, done:false, last:{fam, h, k}});
+  $$('#peFam button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  ['#peA','#peH','#peK'].forEach(id => { $(id).value = ''; $(id).classList.remove('badin'); $(id).disabled = false; });
+  $('#peResult').innerHTML = ''; $('#peCheck').hidden = false; $('#peNext').hidden = true;
+  peBuild(); draw();
+}
+function peBuild(){
+  const v = peVals();
+  ['a','h','k'].forEach(x => $('#pe' + x.toUpperCase()).classList.toggle('badin', Number.isNaN(v[x]) || (x === 'a' && v.a === 0)));
+  if (!PE.gFam){ $('#peEq').innerHTML = '<span style="font-family:Lexend,sans-serif;font-size:.95rem;color:var(--muted)">Pick a family to start your equation.</span>'; return; }
+  const ok = x => (x === null || Number.isNaN(x)) ? null : x;
+  const a = ok(v.a) === 0 ? null : ok(v.a);
+  $('#peEq').innerHTML = eqHTML(PE.gFam, a, ok(v.h), ok(v.k));
+}
+function peCheck(){
+  const v = peVals();
+  if (!PE.gFam){ toast('Pick a family first.'); return; }
+  if ([v.a, v.h, v.k].some(x => x === null)){ toast('Fill in a, h, and k.'); return; }
+  if (Number.isNaN(v.a) || v.a === 0){ toast('a needs to be a nonzero number, like 2, −3, or 1/2.'); return; }
+  if (Number.isNaN(v.h) || Number.isNaN(v.k)){ toast('h and k are whole numbers, like 3 or −2.'); return; }
+  const {fam, a, h, k} = PE, lines = [];
+  const famOK = PE.gFam === fam;
+  lines.push(famOK ? ['y', `${FAM[fam].label} family`] : ['n', `This is a ${FAM[fam].label.toLowerCase()} graph: ${FAM_LOOK[fam]}.`]);
+  const hOK = v.h === h, kOK = v.k === k, aOK = close(v.a, a);
+  if (hOK) lines.push(['y', `<span class="m"><i>h</i> = ${num(h)}</span>`]);
+  else lines.push(['n', `The locator point is <span class="m">${pt(h, k)}</span>, so <span class="m"><i>h</i> = ${num(h)}</span>.` + (v.h === -h ? ` Careful: the equation shows <span class="m"><i>x</i>&nbsp;${h > 0 ? MINUS : '+'}&nbsp;${Math.abs(h)}</span>, but <i>h</i> itself is ${num(h)}.` : '')]);
+  if (kOK) lines.push(['y', `<span class="m"><i>k</i> = ${num(k)}</span>`]);
+  else lines.push(['n', `The locator point is ${fam === 'rat' ? 'where the asymptotes cross, at' : ''} <span class="m">${pt(h, k)}</span>, so <span class="m"><i>k</i> = ${num(k)}</span>.`]);
+  if (aOK) lines.push(['y', `<span class="m"><i>a</i> = ${numH(a)}</span>`]);
+  else {
+    const m = Math.abs(a);
+    const dx = Number.isInteger(m) ? 1 : {quad:2, abs:2, cubic:2, sqrt:4, cbrt:8, rat:1}[fam];
+    const py = FAM[fam].f(dx), gy = m*py;
+    lines.push(['n', `From the locator point, move right ${dx}. The parent goes up ${num(py)}, but this graph goes ${a > 0 ? 'up' : 'down'} ${num(gy)}.` +
+      (py === 1 ? '' : ` That’s ${num(gy)} out of ${num(py)}.`) + ` So <span class="m"><i>a</i> = ${numH(a)}</span>.` + (close(v.a, -a) ? ' Check whether the graph is flipped.' : '')]);
+  }
+  const all = famOK && hOK && kOK && aOK;
+  PE.done = true;
+  if (all){
+    st.streak++;
+    const bonus = st.streak >= 3 ? 10 : 0;
+    addXP(30 + bonus); award('first');
+    if (st.streak >= 3) award('streak3');
+    if (st.streak >= 5) award('streak5');
+    st.eqCorrect++; save('eqCorrect', st.eqCorrect);
+    if (st.eqCorrect >= 5) award('eqb');
+    toast(st.streak > 1 ? `Correct! Streak: ${st.streak}` : 'Correct!');
+  } else st.streak = 0;
+  renderStats();
+  $('#peResult').innerHTML = `<h3 class="${all ? 'okc' : 'badc'}">${all ? `Correct · +${30 + (st.streak >= 3 ? 10 : 0)} XP` : 'Not yet. Your equation’s graph is the dashed blue one.'}</h3>
+    ${all ? '' : `<p style="margin:0 0 6px">The equation is <span class="m">${eqHTML(fam, a, h, k)}</span></p>`}
+    <ul>${lines.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}</ul>`;
+  ['#peA','#peH','#peK'].forEach(id => $(id).disabled = true);
+  $('#peCheck').hidden = true; $('#peNext').hidden = false; $('#peNext').focus({preventScroll:true});
+  draw();
+}
+function drawPeq(){
+  const v = VIEW, {fam, a, h, k} = PE;
+  drawFrame(v);
+  if (fam === 'rat') drawAsym(v, h, k, {labels:PE.done});
+  if (PE.done){
+    const g = peVals();
+    if (PE.gFam && g.a && !Number.isNaN(g.a) && Number.isInteger(g.h) && Number.isInteger(g.k))
+      drawCurve(v, PE.gFam, g.a, g.h, g.k, {color:C.guess, width:2.4, dash:[8,6]});
+  }
+  drawCurve(v, fam, a, h, k);
+  if (PE.done) drawLocator(v, h, k, {label:true});
+}
+famButtons($('#peFam'), null, f => { if (PE.done) return; PE.gFam = f; peBuild(); });
+['#peA','#peH','#peK'].forEach(id => {
+  $(id).addEventListener('input', peBuild);
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !PE.done) peCheck(); });
+});
+$('#peCheck').addEventListener('click', peCheck);
+$('#peNext').addEventListener('click', peNew);
+
+/* ================= FIND A ================= */
+const FA = { lvl:1, fam:'quad', a:2, h:0, k:0, dx:1, done:false, last:null };
+const FA_FAMS = ['quad','abs','cubic','sqrt','cbrt'];
+const FA_TOUGH = { quad:[-1,2], abs:[-1,2], cubic:[-1,2], sqrt:[4], cbrt:[-1,8] };
+const PARENT_EXPR = { quad:d => `(${num(d)})<sup>2</sup>`, abs:d => `|${num(d)}|`, cubic:d => `(${num(d)})<sup>3</sup>`, sqrt:d => rad(num(d)), cbrt:d => rad(num(d), 3) };
+function faNew(){
+  let fam, a, dx, h, k, px, py, tries = 0;
+  do {
+    fam = pick(FA_FAMS);
+    a = pick([2,3,4,5,-2,-3,-4,-5,0.5,-0.5]);
+    dx = FA.lvl === 1 ? 1 : pick(FA_TOUGH[fam]);
+    h = ri(-6,6); k = ri(-7,7);
+    px = h + dx; py = k + a*FAM[fam].f(dx); tries++;
+  } while (tries < 400 && (Math.abs(px) > 9 || Math.abs(py) > 9 || (FA.last && FA.last.fam === fam && FA.last.a === a)));
+  Object.assign(FA, {fam, a, dx, h, k, done:false, guess:null, last:{fam, a}});
+  $('#faEq').classList.remove('solved');
+  $('#faEq').innerHTML = eqHTML(fam, null, h, k);
+  $('#faLoc').innerHTML = pt(h, k);
+  $('#faPt').innerHTML = pt(px, py);
+  $('#faA').value = ''; $('#faA').disabled = false; $('#faA').classList.remove('badin');
+  $('#faResult').innerHTML = ''; $('#faCheck').hidden = false; $('#faNext').hidden = true;
+  draw();
+}
+function faCheck(){
+  const g = parseNum($('#faA').value, true);
+  if (g === null){ toast('Type a value for a.'); return; }
+  if (Number.isNaN(g) || g === 0){ toast('a needs to be a nonzero number, like 3, −2, or 1/2.'); return; }
+  const {fam, a, h, k, dx} = FA, pc = FAM[fam].f(dx), gc = a*pc;
+  const ok = close(g, a);
+  FA.guess = ok ? null : g;
+  const dir = v => v > 0 ? `up ${num(v)}` : `down ${num(Math.abs(v))}`;
+  const steps = [
+    `From the locator point, the marked point is ${dx > 0 ? 'right' : 'left'} ${Math.abs(dx)}.`,
+    `The parent goes ${dir(pc)}, because <span class="m">${PARENT_EXPR[fam](dx)} = ${num(pc)}</span>.`,
+    `This graph goes ${dir(gc)}: from <span class="m"><i>y</i> = ${num(k)}</span> to <span class="m"><i>y</i> = ${num(k + gc)}</span>.`,
+    `<span class="m"><i>a</i> = ${numH(a)}</span>, so <span class="m">${a === 1 ? '' : a === -1 ? MINUS : numH(a)}${PARENT_EXPR[fam](dx)} = ${numH(a)} · ${num(pc)} = ${numH(gc)}</span>. Thus the graph ${gc > 0 ? 'increases' : 'decreases'} by ${numH(Math.abs(gc))} when it would normally go ${dir(pc)}.`
+  ];
+  let hint = '';
+  if (!ok){
+    if (close(g, -a)) hint = 'Right size, wrong sign. Check whether the graph goes up or down compared with the parent.';
+    else if (close(g, 1/a)) hint = 'It looks like you flipped it. Multiplying a by the parent’s change has to give the graph’s change.';
+    else if (close(g, gc) && pc !== 1) hint = `That’s how far the graph moved. Multiplying a by the parent’s change (${num(pc)}) has to give that.`;
+  }
+  FA.done = true;
+  if (ok){
+    st.streak++;
+    const bonus = st.streak >= 3 ? 10 : 0;
+    addXP(30 + bonus); award('first');
+    if (st.streak >= 3) award('streak3');
+    if (st.streak >= 5) award('streak5');
+    st.aCorrect++; save('aCorrect', st.aCorrect);
+    if (st.aCorrect >= 5) award('afind');
+    toast(st.streak > 1 ? `Correct! Streak: ${st.streak}` : 'Correct!');
+  } else st.streak = 0;
+  renderStats();
+  $('#faResult').innerHTML = `<h3 class="${ok ? 'okc' : 'badc'}">${ok ? `Correct · +${30 + (st.streak >= 3 ? 10 : 0)} XP` : `Not quite. <i>a</i> = ${numH(a)}`}</h3>
+    ${hint ? `<p style="margin:0 0 6px">${hint}</p>` : ''}
+    ${ok ? '' : `<p style="margin:0 0 6px">The dashed blue graph is your equation, <span class="m">${eqHTML(fam, g, h, k)}</span></p>`}
+    <ol class="worked">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
+    <p style="margin:8px 0 0"><b>The equation in graphing form:</b> <span class="m">${eqHTML(fam, a, h, k)}</span></p>`;
+  if (ok){ $('#faEq').innerHTML = eqHTML(fam, a, h, k); $('#faEq').classList.add('solved'); }
+  $('#faA').disabled = true;
+  $('#faCheck').hidden = true; $('#faNext').hidden = false; $('#faNext').focus({preventScroll:true});
+  draw();
+}
+function labelAt(v, x, y, text, col){
+  const c = v.ctx;
+  c.font = '600 13px Lexend, system-ui, sans-serif';
+  const w = c.measureText(text).width;
+  let lx = v.X(x) + 12, ly = v.Y(y) - 12;
+  if (lx + w > v.x0 + v.P - 4) lx = v.X(x) - 12 - w;
+  if (ly < v.y0 + 14) ly = v.Y(y) + 24;
+  c.fillStyle = C.paper; c.fillRect(lx - 4, ly - 14, w + 8, 19);
+  c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(text, lx, ly);
+}
+function drawFindA(){
+  const v = VIEW, {fam, a, h, k, dx} = FA, px = h + dx, py = k + a*FAM[fam].f(dx);
+  drawFrame(v);
+  if (FA.done && FA.guess !== null) drawCurve(v, fam, FA.guess, h, k, {color:C.guess, width:2.4, dash:[8,6]});
+  drawCurve(v, fam, a, h, k);
+  if (FA.done){   // step triangle: across, then up/down
+    ctx.save(); ctx.strokeStyle = C.key; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(v.X(h), v.Y(k)); ctx.lineTo(v.X(px), v.Y(k)); ctx.lineTo(v.X(px), v.Y(py)); ctx.stroke(); ctx.restore();
+  }
+  dot(ctx, v.X(px), v.Y(py), 7, C.key, C.paper, 2);
+  labelAt(v, px, py, pt(px, py), C.key);
+  drawLocator(v, h, k, {label:true});
+}
+$('#faLvl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#faLvl button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  FA.lvl = +b.dataset.lvl; faNew();
+});
+$('#faA').addEventListener('input', () => { const g = parseNum($('#faA').value, true); $('#faA').classList.toggle('badin', Number.isNaN(g) || g === 0); });
+$('#faA').addEventListener('keydown', e => { if (e.key === 'Enter' && !FA.done) faCheck(); });
+$('#faCheck').addEventListener('click', faCheck);
+$('#faNext').addEventListener('click', faNew);
+
+/* ================= MATCH UP ================= */
+const MM = { set:'parent', cards:[], sel:null, matched:new Set(), misses:0, t0:0, tEnd:0, lock:false, done:false, started:false, timer:null };
+const CARD_BACK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8 Q 14 30 20 30 T 32 8" fill="none" stroke="#FFCB05" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="30" r="4" fill="#00274C" stroke="#FFCB05" stroke-width="2.5"/></svg>';
+function mmItems(){
+  if (MM.set === 'parent') return FAMS.map(f => ({fam:f.id, a:1, h:0, k:0}));
+  const fam = MM.set, m = ri(1,3), s = m === 1 ? 2 : m;
+  const base = fam === 'rat'
+    ? [[1,m,0],[1,-m,0],[1,0,m],[1,0,-m],[-1,0,0],[1,m,m]]
+    : [[1,m,0],[1,-m,0],[1,0,m],[1,0,-m],[s,0,0],[-1,0,0]];
+  return base.map(([a,h,k]) => ({fam, a, h, k}));
+}
+function renderMini(c, it){
+  const size = c.clientWidth || 140, d = window.devicePixelRatio || 1;
+  c.width = Math.round(size*d); c.height = Math.round(size*d);
+  const mctx = c.getContext('2d'); mctx.setTransform(d,0,0,d,0,0); mctx.clearRect(0,0,size,size);
+  const v = makeView(mctx, 0, 0, size, 6, true);
+  drawFrame(v);
+  if (it.fam === 'rat') drawAsym(v, it.h, it.k);
+  drawCurve(v, it.fam, it.a, it.h, it.k);
+}
+const plain = h => h.replace(/&nbsp;/g,' ').replace(/<span class="rt( idx)?">(<span class="rt-i">3<\/span>)?/g, (m, a, i) => i ? ' cube root of ' : ' square root of ').replace(/<sup>(\d)<\/sup>/g, (m, d) => d === '2' ? ' squared' : ' cubed').replace(/<[^>]+>/g, '');
+function mmNew(){
+  clearInterval(MM.timer);
+  const items = mmItems();
+  MM.cards = shuffle(items.flatMap((it, i) => [{pair:i, type:'graph', it}, {pair:i, type:'eq', it}]));
+  Object.assign(MM, { sel:null, matched:new Set(), misses:0, t0:0, tEnd:0, done:false, started:false, lock:false });
+  $('#mmDone').innerHTML = '';
+  $('#memGrid').innerHTML = MM.cards.map((c, i) => `<button class="card" data-i="${i}" aria-label="Card ${i+1}, face down" tabindex="-1"><span class="inner"><span class="back">${CARD_BACK}</span><span class="front">${c.type === 'graph' ? '<canvas class="mini"></canvas>' : `<span class="m">${eqHTML(c.it.fam, c.it.a, c.it.h, c.it.k)}</span>`}</span></span></button>`).join('')
+    + `<button class="btn primary mm-start" id="mmStart">Start the clock</button>`;
+  requestAnimationFrame(mmRenderMinis);
+  mmStats();
+}
+function mmRenderMinis(){ $$('#memGrid .card').forEach(b => { const c = MM.cards[+b.dataset.i]; if (c.type === 'graph') renderMini(b.querySelector('canvas'), c.it); }); }
+function mmStart(){
+  if (MM.started) return;
+  MM.started = true; $('#mmStart')?.remove();
+  $$('#memGrid .card').forEach(b => {
+    const c = MM.cards[+b.dataset.i];
+    b.classList.add('up'); b.removeAttribute('tabindex');
+    b.setAttribute('aria-label', c.type === 'graph' ? `Card ${+b.dataset.i+1}: a graph` : `Card ${+b.dataset.i+1}: ${plain(eqHTML(c.it.fam, c.it.a, c.it.h, c.it.k))}`);
+  });
+  MM.t0 = performance.now() + (reduceMotion ? 0 : 450);
+  MM.timer = setInterval(mmStats, 100);
+}
+const fmtClock = ms => { const t = Math.max(0, ms)/1000, m = Math.floor(t/60), sec = t - m*60; return `${m}:${sec.toFixed(1).padStart(4,'0')}`; };
+function mmElapsed(){ return MM.t0 ? Math.max(0, (MM.done ? MM.tEnd : performance.now()) - MM.t0) + MM.misses*3000 : 0; }
+function mmStats(){
+  $('#mmPairs').textContent = `${MM.matched.size/2} / ${MM.cards.length/2 || 6}`;
+  $('#mmMoves').textContent = MM.misses;
+  $('#mmTime').textContent = fmtClock(mmElapsed());
+  const best = st.best[MM.set];
+  $('#mmBest').textContent = best ? `Your best on this set: ${fmtClock(best)}` : '';
+}
+$('#memGrid').addEventListener('click', e => {
+  if (e.target.closest('#mmStart')){ mmStart(); return; }
+  const b = e.target.closest('.card'); if (!b || !MM.started || MM.done || MM.lock) return;
+  const i = +b.dataset.i;
+  if (MM.matched.has(i)) return;
+  if (MM.sel === null){ MM.sel = i; b.classList.add('sel'); return; }
+  if (MM.sel === i){ MM.sel = null; b.classList.remove('sel'); return; }
+  const a = MM.sel, ba = $(`#memGrid .card[data-i="${a}"]`);
+  MM.sel = null;
+  if (MM.cards[a].pair === MM.cards[i].pair){
+    [ba, b].forEach(x => { x.classList.remove('sel'); x.classList.add('got'); });
+    MM.matched.add(a); MM.matched.add(i);
+    if (MM.matched.size === MM.cards.length) mmFinish();
+  } else {
+    MM.misses++; MM.lock = true;
+    [ba, b].forEach(x => { x.classList.remove('sel'); x.classList.add('nope'); });
+    setTimeout(() => { [ba, b].forEach(x => x.classList.remove('nope')); MM.lock = false; }, 420);
+  }
+  mmStats();
+});
+function mmFinish(){
+  MM.done = true; MM.tEnd = performance.now(); clearInterval(MM.timer);
+  const total = mmElapsed(), secs = total/1000;
+  const prev = st.best[MM.set], isBest = !prev || total < prev;
+  if (isBest){ st.best[MM.set] = total; save('best', st.best); }
+  const bonus = secs <= 30 ? 50 : secs <= 45 ? 25 : 0;
+  addXP(50 + bonus);
+  st.matched.add(MM.set); save('matched', [...st.matched]);
+  if (MM.set === 'parent') award('mparent');
+  if (FAMS.every(f => st.matched.has(f.id))) award('mall');
+  $('#mmDone').innerHTML = `<div class="summary"><b>All six pairs in ${fmtClock(total)}${MM.misses ? ` (includes ${MM.misses*3} s of miss penalties)` : ''}.</b>
+    ${isBest && prev ? ' New personal best!' : ''} +${50 + bonus} XP${bonus ? ' with a speed bonus' : ''}. Deal a new board and try to beat it.</div>`;
+  mmStats();
+}
+$('#mmNew').addEventListener('click', mmNew);
+
+/* ================= captions & draw ================= */
+function caption(){
+  const sw = (c, t, cls = '') => `<span><span class="sw ${cls}" style="background:${c};color:${c}"></span>${t}</span>`;
+  const loc = sw(C['loc-fill'], 'Locator point', 'pt');
+  let h = '';
+  if (st.mode === 'parent') h = sw(C.curve, 'Parent graph') + loc + sw(C.key, 'T-chart points', 'pt') + (PA.fam === 'rat' ? sw(C.asym, 'Asymptotes', 'dash') : '');
+  else if (st.mode === 'trans') h = sw(C.curve, 'Your graph') + ($('#tGhost').checked ? sw(C.ghost, 'Parent graph', 'dash') : '') + loc + sw(C.key, 'Moved key points', 'pt') + (TR.fam === 'rat' ? sw(C.asym, 'Asymptotes', 'dash') : '');
+  else if (st.mode === 'predict' && $('#prBody').hidden) h = '<span>Choose a parent function to get an equation.</span>';
+  else if (st.mode === 'predict') h = sw(C.guess, 'Your prediction', 'dash') + (PR.done ? sw(C.curve, 'The real graph') : '') + loc + (PR.done && PR.strOK ? sw(C.key, 'Right 1, then a', 'dash') : '');
+  else if (st.mode === 'finda') h = sw(C.curve, 'The graph') + loc + sw(C.key, 'Marked point', 'pt') + (FA.done ? sw(C.key, 'Step from the locator point', 'dash') : '') + (FA.done && FA.guess !== null ? sw(C.guess, 'Graph with your a', 'dash') : '');
+  else if (st.mode === 'peq') h = sw(C.curve, 'The graph') + (PE.fam === 'rat' ? sw(C.asym, 'Asymptotes', 'dash') : '') + (PE.done ? sw(C.guess, 'Your equation', 'dash') + loc : '');
+  else h = '<span>Every graph has exactly one equation that matches it. Selected cards glow gold.</span>';
+  $('#cap').innerHTML = h;
+}
+function draw(){
+  if (!VIEW) return;
+  if (st.mode !== 'match'){
+    clearCanvas();
+    if (st.mode === 'parent') drawParent();
+    else if (st.mode === 'trans') drawTrans();
+    else if (st.mode === 'predict') drawPredict();
+    else if (st.mode === 'peq') drawPeq();
+    else if (st.mode === 'finda') drawFindA();
+  }
+  caption();
+}
+
+/* ================= events ================= */
+function toUnit(e){ const r = cv.getBoundingClientRect(); const px = (e.clientX - r.left)*(W/r.width), py = (e.clientY - r.top)*(H/r.height); return [VIEW.ix(px), VIEW.iy(py)]; }
+let dragging = false;
+cv.addEventListener('pointerdown', e => {
+  if (st.mode !== 'predict' || PR.done || $('#prBody').hidden) return;
+  cv.setPointerCapture(e.pointerId); dragging = true;
+  const [x, y] = toUnit(e); prMoveTo(x, y);
+});
+cv.addEventListener('pointermove', e => {
+  if (st.mode !== 'predict') return;
+  if (dragging){ const [x, y] = toUnit(e); prMoveTo(x, y); }
+  else if (!PR.done){ const [x, y] = toUnit(e); cv.style.cursor = Math.hypot(x - PR.gx, y - PR.gy) < .7 ? 'grab' : 'pointer'; }
+});
+const endDrag = () => { dragging = false; };
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('keydown', e => {
+  if (st.mode !== 'predict' || PR.done) return;
+  const d = {ArrowRight:[1,0], ArrowLeft:[-1,0], ArrowUp:[0,1], ArrowDown:[0,-1]}[e.key];
+  if (!d) return;
+  e.preventDefault(); prMoveTo(PR.gx + d[0], PR.gy + d[1]);
+});
+
+const ARIA = {
+  parent: 'Coordinate plane showing the parent graph, its t-chart points, and its locator point',
+  trans: 'Coordinate plane showing the transformed graph, the parent graph, and the locator point',
+  predict: 'Coordinate plane. Use the arrow keys to move your locator point.',
+  peq: 'Coordinate plane showing a graph whose equation you need to find',
+  finda: 'Coordinate plane showing a graph with its locator point and one more point marked'
+};
+$$('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  st.mode = b.dataset.mode;
+  $$('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== st.mode);
+  const mem = st.mode === 'match';
+  cv.hidden = mem; $('#memGrid').hidden = !mem;
+  cv.style.cursor = st.mode === 'predict' ? 'pointer' : 'default';
+  if (!mem) cv.setAttribute('aria-label', ARIA[st.mode]);
+  layout();
+  if (mem){ if (!MM.cards.length) mmNew(); else requestAnimationFrame(mmRenderMinis); }
+  draw();
+}));
+
+/* init */
+famButtons($('#pFam'), PA.fam, f => { PA.fam = f; PA.sel = null; parentRender(); });
+famButtons($('#tFam'), TR.fam, f => { TR.fam = f; trSetup(); trRender(); });
+famButtons($('#prFam'), null, f => { PR.pick = f; prNew(); });
+famButtons($('#prGFam'), null, f => { if (PR.done) return; PR.gFam = f; prSteps(); draw(); });
+$('#prMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#prMode button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  PR.mode = b.dataset.m;
+  if (PR.mode === 'spec'){ PR.pick = null; $$('#prFam button').forEach(x => x.setAttribute('aria-pressed', 'false')); }
+  prNew();
+});
+famButtons($('#mmSet'), 'parent', f => { MM.set = f; mmNew(); }, {id:'parent', label:'Parent functions'});
+readColors(); layout();
+renderBadges(); renderStats();
+parentRender();
+trSetup(); trRender();
+prNew();
+peNew();
+faNew();
+draw();
+let lastStageW = 0, resizeRAF = 0;
+new ResizeObserver(entries => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w === lastStageW) return;          // height changes from our own redraw are ignored
+  lastStageW = w;
+  cancelAnimationFrame(resizeRAF);
+  resizeRAF = requestAnimationFrame(() => { layout(); draw(); if (st.mode === 'match') mmRenderMinis(); });
+}).observe($('#stage'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); draw(); if (st.mode === 'match') mmRenderMinis(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+})();
+</script>
+</body>
+</html>
